@@ -30,7 +30,7 @@ export const createOrder = async (req, res) => {
     for (const item of items) {
       const pRes = await client.query(`
         SELECT id, title, price, sale_price, stock_quantity, 
-               (SELECT url FROM product_images WHERE product_id = products.id LIMIT 1) as image 
+               (SELECT url FROM product_images WHERE product_id = products.id ORDER BY is_primary DESC, display_order ASC LIMIT 1) as image 
         FROM products WHERE id = $1
       `, [item.productId]);
       const product = pRes.rows[0];
