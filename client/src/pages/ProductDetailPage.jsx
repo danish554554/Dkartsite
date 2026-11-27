@@ -133,7 +133,7 @@ export default function ProductDetailPage() {
   const discountPercent = product.discount_percentage || (originalPrice ? calculateDiscount(originalPrice, effectivePrice) : 0);
   const isFavorite = isInWishlist(product.id);
 
-  const images = product.images || [{ url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80' }];
+  const images = product.images || [{ url: '/logo.png' }];
 
   const handleAddToCart = () => {
     addToCart(product, selectedVariant, quantity);

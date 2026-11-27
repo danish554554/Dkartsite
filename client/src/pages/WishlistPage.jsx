@@ -64,7 +64,7 @@ export default function WishlistPage() {
               <div className="space-y-3">
                 <div className="relative aspect-square rounded-xl bg-gray-50 overflow-hidden">
                   <img
-                    src={item.primary_image || (item.images && item.images[0]?.url) || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80'}
+                    src={item.primary_image || (item.images && item.images[0]?.url) || '/logo.png'}
                     alt={item.title}
                     className="w-full h-full object-cover"
                   />

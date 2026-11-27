@@ -16,7 +16,7 @@ export default function ProductCard({ product }) {
   const originalPrice = product.sale_price ? product.price : null;
   const discountPercent = product.discount_percentage || (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0);
 
-  const primaryImage = product.primary_image || (product.images && product.images[0]?.url) || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80';
+  const primaryImage = product.primary_image || (product.images && product.images[0]?.url) || '/logo.png';
 
   const handleQuickAdd = (e) => {
     e.preventDefault();

@@ -161,7 +161,7 @@ export default function AccountPage() {
                       <div key={i} className="flex items-center justify-between text-xs sm:text-sm">
                         <div className="flex items-center gap-3">
                           <img
-                            src={item.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&q=80'}
+                            src={item.image || '/logo.png'}
                             alt=""
                             className="w-12 h-12 object-cover rounded-xl bg-gray-50 flex-shrink-0"
                           />
