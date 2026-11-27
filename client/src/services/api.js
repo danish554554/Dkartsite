@@ -7,6 +7,21 @@ let rawBase = (
 const API_BASE_URL = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
 const memoryCache = new Map();
+const CACHE_VERSION = 'v3';
+
+// Purge legacy/stale product caches on version bump
+if (typeof window !== 'undefined') {
+  try {
+    if (localStorage.getItem('dkart_cache_version') !== CACHE_VERSION) {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.startsWith('dkart_cache_') || k === 'dkart_home_cats' || k === 'dkart_home_featured') {
+          localStorage.removeItem(k);
+        }
+      });
+      localStorage.setItem('dkart_cache_version', CACHE_VERSION);
+    }
+  } catch (e) {}
+}
 
 export async function fetchApi(endpoint, options = {}, retries = 3) {
   const isGet = !options.method || options.method.toUpperCase() === 'GET';
@@ -19,43 +34,12 @@ export async function fetchApi(endpoint, options = {}, retries = 3) {
 
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
-  // Instant Cache Lookup for fast GET requests (Categories, Products, Banners)
+  // Short-lived in-memory cache (30s) for rapid SPA navigation
   if (isGet && !token) {
     const mem = memoryCache.get(url);
-    if (mem && (Date.now() - mem.timestamp < 300000)) { // 5 minutes fresh
-      // Background revalidation if older than 30s
-      if (Date.now() - mem.timestamp > 30000) {
-        fetch(url, { headers })
-          .then(r => r.json())
-          .then(fresh => {
-            if (fresh && fresh.success) {
-              memoryCache.set(url, { data: fresh, timestamp: Date.now() });
-              try { localStorage.setItem(`dkart_cache_${url}`, JSON.stringify({ data: fresh, timestamp: Date.now() })); } catch(e) {}
-            }
-          }).catch(() => {});
-      }
+    if (mem && (Date.now() - mem.timestamp < 30000)) {
       return mem.data;
     }
-
-    try {
-      const stored = localStorage.getItem(`dkart_cache_${url}`);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed.data) {
-          memoryCache.set(url, parsed);
-          // Return cached data immediately, then revalidate in background
-          fetch(url, { headers })
-            .then(r => r.json())
-            .then(fresh => {
-              if (fresh && fresh.success) {
-                memoryCache.set(url, { data: fresh, timestamp: Date.now() });
-                try { localStorage.setItem(`dkart_cache_${url}`, JSON.stringify({ data: fresh, timestamp: Date.now() })); } catch(e) {}
-              }
-            }).catch(() => {});
-          return parsed.data;
-        }
-      }
-    } catch (e) {}
   }
 
   for (let attempt = 1; attempt <= retries; attempt++) {

@@ -4,6 +4,7 @@ import { Heart, Star, ShoppingBag, Eye, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { formatPrice } from '../../utils/helpers';
+import { INITIAL_PRODUCTS } from '../../data/initialCatalog';
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -16,7 +17,8 @@ export default function ProductCard({ product }) {
   const originalPrice = product.sale_price ? product.price : null;
   const discountPercent = product.discount_percentage || (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0);
 
-  const primaryImage = product.primary_image || (product.images && product.images[0]?.url) || '/logo.png';
+  const fallbackCatalogMatch = INITIAL_PRODUCTS.find(p => p.id === product.id || p.slug === product.slug);
+  const primaryImage = product.primary_image || (product.images && product.images[0]?.url) || fallbackCatalogMatch?.primary_image || '/logo.png';
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
