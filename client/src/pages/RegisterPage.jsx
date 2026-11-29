@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { UserPlus, User, Mail, Lock, Phone, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -16,6 +16,9 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const redirectPath = location.state?.from || '/';
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -23,15 +26,15 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.password) {
-      addToast('Please fill in all required fields.', 'error');
+    if (!formData.name || !formData.email || !formData.password || !formData.phone) {
+      addToast('Please fill in all required fields including your mobile number.', 'error');
       return;
     }
 
     try {
       setLoading(true);
       await register(formData.name, formData.email, formData.password, formData.phone);
-      navigate('/');
+      navigate(redirectPath, { replace: true });
     } catch (err) {
       addToast(err.message || 'Registration failed. Try again.', 'error');
     } finally {
@@ -89,7 +92,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="font-bold text-dkart-charcoal">Phone Number</label>
+              <label className="font-bold text-dkart-charcoal">Phone / WhatsApp Number *</label>
               <div className="relative">
                 <input
                   type="tel"
@@ -98,6 +101,7 @@ export default function RegisterPage() {
                   value={formData.phone}
                   onChange={handleChange}
                   className="w-full p-3 pl-10 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue"
+                  required
                 />
                 <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
               </div>

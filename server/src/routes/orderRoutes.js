@@ -5,11 +5,11 @@ import {
   trackOrder,
   getUserOrders
 } from '../controllers/orderController.js';
-import { requireAuth, optionalAuth } from '../middleware/authMiddleware.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.post('/orders', optionalAuth, createOrder);
+router.post('/orders', requireAuth, createOrder);
 router.get('/orders/track', trackOrder);
 router.get('/orders/user', requireAuth, getUserOrders);
 router.get('/orders/:id', getOrderById);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -9,7 +9,12 @@ import {
   Lock,
   ArrowLeft,
   Tag,
-  AlertCircle
+  AlertCircle,
+  LogIn,
+  UserPlus,
+  User,
+  Mail,
+  Phone
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -19,9 +24,19 @@ import { formatPrice, PAKISTAN_PROVINCES, POPULAR_CITIES, trackEvent } from '../
 
 export default function CheckoutPage() {
   const { cartItems, subtotal, shippingFee, discountAmount, finalTotal, coupon, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, loading: authLoading, login, register } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
+
+  // Inline Auth Gate State (Sign In / Sign Up required before checkout)
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authForm, setAuthForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    password: ''
+  });
 
   // Form State
   const [formData, setFormData] = useState({
@@ -38,8 +53,52 @@ export default function CheckoutPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Sync user details into checkout form once signed in or registered
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        fullName: prev.fullName || user.name || '',
+        phone: prev.phone || user.phone || '',
+        email: prev.email || user.email || ''
+      }));
+    }
+  }, [user]);
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      setAuthSubmitting(true);
+      if (authMode === 'signin') {
+        if (!authForm.email.trim() || !authForm.password) {
+          addToast('Please enter both email and password.', 'error');
+          return;
+        }
+        await login(authForm.email.trim(), authForm.password);
+      } else {
+        if (!authForm.name.trim() || !authForm.email.trim() || !authForm.password) {
+          addToast('Please fill in all required account fields.', 'error');
+          return;
+        }
+        if (!authForm.phone.trim() || authForm.phone.trim().length < 10) {
+          addToast('Please enter a valid Pakistani mobile/WhatsApp number.', 'error');
+          return;
+        }
+        if (authForm.password.length < 6) {
+          addToast('Password must be at least 6 characters.', 'error');
+          return;
+        }
+        await register(authForm.name.trim(), authForm.email.trim(), authForm.password, authForm.phone.trim());
+      }
+    } catch (err) {
+      addToast(err.message || 'Authentication failed. Please try again.', 'error');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
   if (cartItems.length === 0) {
-    return (
+  return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold text-dkart-charcoal">Your cart is empty</h2>
         <p className="text-xs text-gray-500">Please add items to your cart before proceeding to checkout.</p>
@@ -116,6 +175,203 @@ export default function CheckoutPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="bg-[#F8F9FB] min-h-screen flex items-center justify-center py-20">
+        <div className="w-8 h-8 border-4 border-dkart-blue border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="bg-[#F8F9FB] min-h-screen py-8 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 mb-6 text-xs text-gray-500">
+            <Link to="/cart" className="flex items-center gap-1 hover:text-dkart-blue">
+              <ArrowLeft size={14} /> Back to Cart
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-dkart-charcoal">Account Required for Checkout</span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT COLUMN: SIGN IN / SIGN UP GATE (7 cols) */}
+            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-card space-y-6">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-dkart-blue text-[11px] font-bold">
+                  <ShieldCheck size={14} />
+                  <span>Verified Customer Checkout</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-black text-dkart-charcoal tracking-tight">
+                  Sign In or Create an Account to Complete Your Order
+                </h1>
+                <p className="text-xs text-gray-500 leading-relaxed">
+                  To ensure reliable Cash on Delivery dispatch, instant order tracking, and 7-day replacement protection, please sign in or create a quick account below.
+                </p>
+              </div>
+
+              {/* Mode Switcher Tabs */}
+              <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('signin')}
+                  className={`py-2.5 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition ${
+                    authMode === 'signin'
+                      ? 'bg-white text-dkart-blue shadow-xs'
+                      : 'text-gray-500 hover:text-dkart-charcoal'
+                  }`}
+                >
+                  <LogIn size={15} /> Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('signup')}
+                  className={`py-2.5 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition ${
+                    authMode === 'signup'
+                      ? 'bg-white text-dkart-blue shadow-xs'
+                      : 'text-gray-500 hover:text-dkart-charcoal'
+                  }`}
+                >
+                  <UserPlus size={15} /> Create Account (Sign Up)
+                </button>
+              </div>
+
+              <form onSubmit={handleAuthSubmit} className="space-y-4 text-xs sm:text-sm">
+                {authMode === 'signup' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="font-bold text-dkart-charcoal">Full Name *</label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          placeholder="e.g. Danish Riaz"
+                          value={authForm.name}
+                          onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                          className="w-full p-3 pl-10 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue text-xs"
+                          required
+                        />
+                        <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-bold text-dkart-charcoal">Phone / WhatsApp Number *</label>
+                      <div className="relative">
+                        <input
+                          type="tel"
+                          placeholder="03001234567"
+                          value={authForm.phone}
+                          onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                          className="w-full p-3 pl-10 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue text-xs"
+                          required
+                        />
+                        <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <label className="font-bold text-dkart-charcoal">Email Address *</label>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      placeholder="name@domain.com"
+                      value={authForm.email}
+                      onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                      className="w-full p-3 pl-10 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue text-xs"
+                      required
+                    />
+                    <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-bold text-dkart-charcoal">Password *</label>
+                  <div className="relative">
+                    <input
+                      type="password"
+                      placeholder={authMode === 'signup' ? 'At least 6 characters' : '••••••••'}
+                      value={authForm.password}
+                      onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                      className="w-full p-3 pl-10 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue text-xs"
+                      required
+                    />
+                    <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={authSubmitting}
+                  className="w-full py-3.5 px-6 bg-dkart-blue hover:bg-dkart-blue-hover text-white rounded-xl font-black text-sm shadow-md transition flex items-center justify-center gap-2"
+                >
+                  {authSubmitting ? (
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  ) : authMode === 'signin' ? (
+                    <>
+                      <LogIn size={16} /> Sign In & Continue to Checkout
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus size={16} /> Create Account & Continue to Checkout
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            {/* RIGHT COLUMN: ORDER PREVIEW (5 cols) */}
+            <div className="lg:col-span-5">
+              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-card space-y-5">
+                <h3 className="text-base font-black text-dkart-charcoal border-b pb-3">
+                  Your Order ({cartItems.length} items)
+                </h3>
+                <div className="divide-y divide-gray-100 max-h-60 overflow-y-auto pr-1 no-scrollbar space-y-2">
+                  {cartItems.map((item) => (
+                    <div key={item.id} className="pt-2 flex items-center gap-3">
+                      <div className="relative flex-shrink-0">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-12 h-12 object-cover rounded-lg bg-gray-50"
+                        />
+                        <span className="absolute -top-1.5 -right-1.5 bg-gray-700 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                          {item.quantity}
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-xs font-semibold text-dkart-charcoal truncate">{item.title}</h4>
+                      </div>
+                      <span className="text-xs font-bold text-dkart-charcoal flex-shrink-0">
+                        {formatPrice(item.price * item.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-2 text-xs pt-3 border-t border-gray-100 text-gray-600">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span className="font-semibold text-dkart-charcoal">{formatPrice(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Nationwide Delivery</span>
+                    <span>{shippingFee === 0 ? <strong className="text-emerald-600 uppercase font-bold">FREE</strong> : formatPrice(shippingFee)}</span>
+                  </div>
+                  <div className="flex justify-between text-base font-black text-dkart-charcoal pt-3 border-t border-gray-200">
+                    <span>Total Payable</span>
+                    <span className="text-dkart-blue text-lg">{formatPrice(finalTotal)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[#F8F9FB] min-h-screen py-8 sm:py-12">
