@@ -156,13 +156,14 @@ export default function CheckoutPage() {
       const res = await api.createOrder(orderPayload);
 
       if (res.success) {
-        // Track Purchase event for Meta Pixel / GA4
+        // Track Purchase event for Meta Pixel / GA4 (matches Meta Catalog SKUs)
         trackEvent('Purchase', {
           content_type: 'product',
-          contents: cartItems.map(item => ({ id: item.productId, quantity: item.quantity })),
+          content_ids: cartItems.map(item => item.sku || `DKART-${item.productId}`),
+          contents: cartItems.map(item => ({ id: item.sku || `DKART-${item.productId}`, quantity: item.quantity })),
           value: finalTotal,
           currency: 'PKR',
-          num_items: cartItems.length
+          num_items: cartItems.reduce((acc, item) => acc + item.quantity, 0)
         });
 
         clearCart();

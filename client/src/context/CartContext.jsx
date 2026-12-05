@@ -89,6 +89,7 @@ export function CartProvider({ children }) {
           {
             id: `${product.id}-${variantName}`,
             productId: product.id,
+            sku: product.sku || `DKART-${product.id}`,
             title: product.title,
             slug: product.slug,
             price: finalUnitPrice,
@@ -107,7 +108,8 @@ export function CartProvider({ children }) {
     trackEvent('AddToCart', {
       content_name: product.title,
       content_category: product.category_name,
-      content_ids: [product.id],
+      content_ids: [product.sku || `DKART-${product.id}`],
+      content_type: 'product',
       value: finalUnitPrice * quantity,
       currency: 'PKR'
     });

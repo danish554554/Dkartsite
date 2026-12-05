@@ -66,12 +66,13 @@ export default function ProductDetailPage() {
         if (res.data.variants && res.data.variants.length > 0) {
           setSelectedVariant(res.data.variants[0]);
         }
-        // Analytics Track Product View
+        // Analytics Track Product View (matches Meta Catalog SKU)
         trackEvent('ViewContent', {
           content_name: res.data.title,
           content_category: res.data.category_name,
-          content_ids: [res.data.id],
-          value: res.data.sale_price || res.data.price,
+          content_ids: [res.data.sku || `DKART-${res.data.id}`],
+          content_type: 'product',
+          value: Number(res.data.sale_price || res.data.price || 0),
           currency: 'PKR'
         });
       }
