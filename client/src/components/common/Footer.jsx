@@ -37,7 +37,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone size={15} className="text-dkart-orange flex-shrink-0" />
-                <span>Helpline / WhatsApp: +92 342 5097760 (24/7 Support)</span>
+                <span>Helpline / WhatsApp: +92 342 5097760 (Mon–Sat, 10 AM – 8 PM)</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail size={15} className="text-dkart-orange flex-shrink-0" />
@@ -82,6 +82,16 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs text-gray-400">
               <li>
+                <Link to="/about" className="hover:text-white transition">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-white transition">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
                 <Link to="/track-order" className="hover:text-white transition">
                   Track Your Parcel
                 </Link>
@@ -92,7 +102,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/payment-delivery#returns" className="hover:text-white transition">
+                <Link to="/return-policy" className="hover:text-white transition">
                   7-Day Return & Exchange
                 </Link>
               </li>

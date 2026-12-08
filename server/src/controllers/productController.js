@@ -353,3 +353,22 @@ export const submitReview = async (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to submit review.' });
   }
 };
+
+export const getFeaturedReviews = async (req, res) => {
+  try {
+    const reviews = await queryAll(`
+      SELECT r.id, r.product_id, r.user_name, r.rating, r.comment, r.city, r.images, r.created_at,
+             p.title as product_title, p.slug as product_slug
+      FROM reviews r
+      JOIN products p ON p.id = r.product_id
+      WHERE r.images IS NOT NULL AND jsonb_array_length(r.images) > 0
+      ORDER BY r.id DESC
+      LIMIT 6
+    `);
+
+    res.json({ success: true, data: reviews });
+  } catch (error) {
+    console.error('Get featured reviews error:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch featured reviews.' });
+  }
+};

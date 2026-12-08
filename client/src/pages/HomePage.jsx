@@ -31,15 +31,17 @@ export default function HomePage() {
     }
   });
 
+  const [featuredReviews, setFeaturedReviews] = useState([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     async function loadHomeData() {
       try {
         // Fast parallel fetch to revalidate with Supabase in the background
-        const [catsRes, prodsRes] = await Promise.all([
+        const [catsRes, prodsRes, reviewsRes] = await Promise.all([
           api.getCategories(),
-          api.getProducts({ limit: 12 })
+          api.getProducts({ limit: 12 }),
+          api.getFeaturedReviews().catch(() => null)
         ]);
 
         if (catsRes && catsRes.success && catsRes.data?.length > 0) {
@@ -50,6 +52,10 @@ export default function HomePage() {
         if (prodsRes && prodsRes.success && prodsRes.data?.length > 0) {
           setFeaturedProducts(prodsRes.data.slice(0, 8));
           try { localStorage.setItem('dkart_home_featured', JSON.stringify(prodsRes.data.slice(0, 8))); } catch (e) {}
+        }
+
+        if (reviewsRes && reviewsRes.success && Array.isArray(reviewsRes.data)) {
+          setFeaturedReviews(reviewsRes.data.slice(0, 3));
         }
       } catch (err) {
         console.error('Error refreshing homepage data:', err);
@@ -110,87 +116,68 @@ export default function HomePage() {
       {/* 6. TRUST BUILDING SECTION */}
       <TrustSection />
 
-      {/* 7. PAKISTANI CUSTOMER REVIEWS & TESTIMONIALS */}
-      <section className="py-16 bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-dkart-blue">
-              Verified Buyers
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-dkart-charcoal tracking-tight mt-1">
-              What Pakistani Customers Say About Dkart
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl border border-gray-100 bg-[#FBFBFC] shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex text-amber-400 gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={16} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="text-xs sm:text-sm text-dkart-charcoal italic leading-relaxed">
-                  "I was hesitant about ordering a hair brush styler online, but Dkart delivered to Lahore via TCS in just 2 days. The negative ion blowout dries my thick hair in 10 minutes. 100% genuine quality!"
-                </p>
-              </div>
-              <div className="pt-3 border-t border-gray-200/60 flex items-center justify-between">
-                <div>
-                  <h4 className="text-xs font-bold text-dkart-charcoal">Ayesha Khan</h4>
-                  <p className="text-[11px] text-gray-500">DHA Phase 6, Lahore</p>
-                </div>
-                <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md">
-                  Verified Order
-                </span>
-              </div>
+      {/* 7. REAL PAKISTANI CUSTOMER PHOTO REVIEWS */}
+      {featuredReviews.length > 0 && (
+        <section className="py-16 bg-white border-t border-gray-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-xl mx-auto mb-12">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-dkart-blue">
+                Customer Photos & Reviews
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-dkart-charcoal tracking-tight mt-1">
+                Real Buyer Reviews From Pakistan
+              </h2>
             </div>
 
-            <div className="p-6 rounded-2xl border border-gray-100 bg-[#FBFBFC] shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex text-amber-400 gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={16} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="text-xs sm:text-sm text-dkart-charcoal italic leading-relaxed">
-                  "The Dkart Titan Pro smartwatch has better AMOLED clarity than watches double its price. Urdu WhatsApp messages read perfectly, and Bluetooth call speaker is super crisp. Cash on delivery was seamless."
-                </p>
-              </div>
-              <div className="pt-3 border-t border-gray-200/60 flex items-center justify-between">
-                <div>
-                  <h4 className="text-xs font-bold text-dkart-charcoal">Zubair Ahmed</h4>
-                  <p className="text-[11px] text-gray-500">Gulshan-e-Iqbal, Karachi</p>
-                </div>
-                <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md">
-                  Verified Order
-                </span>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-2xl border border-gray-100 bg-[#FBFBFC] shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex text-amber-400 gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={16} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="text-xs sm:text-sm text-dkart-charcoal italic leading-relaxed">
-                  "Kemie rechargeable shaver is painless and doesn’t leave any bumps or irritation. Customer support on WhatsApp answered my query within 5 minutes. Truly professional Pakistani store."
-                </p>
-              </div>
-              <div className="pt-3 border-t border-gray-200/60 flex items-center justify-between">
-                <div>
-                  <h4 className="text-xs font-bold text-dkart-charcoal">Hira Siddiqui</h4>
-                  <p className="text-[11px] text-gray-500">F-10/2, Islamabad</p>
-                </div>
-                <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md">
-                  Verified Order
-                </span>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredReviews.map((rev) => {
+                const imgs = Array.isArray(rev.images) ? rev.images : [];
+                return (
+                  <div key={rev.id} className="p-6 rounded-2xl border border-gray-100 bg-[#FBFBFC] shadow-xs flex flex-col justify-between space-y-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex text-amber-400 gap-1">
+                          {Array.from({ length: rev.rating || 5 }).map((_, s) => (
+                            <Star key={s} size={16} fill="currentColor" />
+                          ))}
+                        </div>
+                        {imgs[0] && (
+                          <img
+                            src={imgs[0]}
+                            alt={`Customer photo by ${rev.user_name}`}
+                            loading="lazy"
+                            className="w-12 h-12 rounded-xl object-cover border border-gray-200"
+                          />
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm text-dkart-charcoal italic leading-relaxed line-clamp-4">
+                        "{rev.comment}"
+                      </p>
+                      {rev.product_slug && (
+                        <Link
+                          to={`/product/${rev.product_slug}`}
+                          className="inline-block text-[11px] font-bold text-dkart-blue hover:underline truncate max-w-full"
+                        >
+                          {rev.product_title} →
+                        </Link>
+                      )}
+                    </div>
+                    <div className="pt-3 border-t border-gray-200/60 flex items-center justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold text-dkart-charcoal">{rev.user_name}</h4>
+                        <p className="text-[11px] text-gray-500">{rev.city || 'Pakistan'}</p>
+                      </div>
+                      <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md">
+                        Buyer Photo
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

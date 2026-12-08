@@ -101,6 +101,7 @@ export const api = {
   getProductBySlug: (slug) => fetchApi(`/products/${slug}`),
   getCategories: () => fetchApi('/categories'),
   getBanners: () => fetchApi('/banners'),
+  getFeaturedReviews: () => fetchApi('/reviews/featured'),
   verifyCoupon: (code, subtotal) => fetchApi('/coupons/verify', {
     method: 'POST',
     body: JSON.stringify({ code, subtotal })

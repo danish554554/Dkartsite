@@ -96,7 +96,7 @@ export default function ProductCard({ product }) {
               <Star size={13} fill="currentColor" />
               <span>{product.rating_average || 5}</span>
               <span className="text-gray-400 font-normal text-[11px]">
-                ({product.actual_review_count !== undefined ? product.actual_review_count : (product.rating_count === 192 || product.rating_count === 248 ? 6 : product.rating_count || 6)})
+                ({Number(product.actual_review_count ?? product.rating_count ?? 0)})
               </span>
             </div>
           </div>

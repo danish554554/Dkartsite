@@ -20,7 +20,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
-import { formatPrice, PAKISTAN_PROVINCES, POPULAR_CITIES, trackEvent } from '../utils/helpers';
+import { formatPrice, PAKISTAN_PROVINCES, POPULAR_CITIES, normalizePakistaniPhone, trackEvent } from '../utils/helpers';
 
 export default function CheckoutPage() {
   const { cartItems, subtotal, shippingFee, discountAmount, finalTotal, coupon, clearCart } = useCart();
@@ -46,6 +46,7 @@ export default function CheckoutPage() {
     province: 'Punjab',
     city: 'Lahore',
     area: '',
+    landmark: '',
     streetAddress: '',
     notes: '',
     paymentMethod: 'cod' // 'cod' | 'card' | 'easypaisa'
@@ -80,15 +81,16 @@ export default function CheckoutPage() {
           addToast('Please fill in all required account fields.', 'error');
           return;
         }
-        if (!authForm.phone.trim() || authForm.phone.trim().length < 10) {
-          addToast('Please enter a valid Pakistani mobile/WhatsApp number.', 'error');
+        const validSignupPhone = normalizePakistaniPhone(authForm.phone);
+        if (!validSignupPhone) {
+          addToast('Please enter a valid Pakistani mobile/WhatsApp number (e.g. 03001234567).', 'error');
           return;
         }
         if (authForm.password.length < 6) {
           addToast('Password must be at least 6 characters.', 'error');
           return;
         }
-        await register(authForm.name.trim(), authForm.email.trim(), authForm.password, authForm.phone.trim());
+        await register(authForm.name.trim(), authForm.email.trim(), authForm.password, validSignupPhone);
       }
     } catch (err) {
       addToast(err.message || 'Authentication failed. Please try again.', 'error');
@@ -115,13 +117,19 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!formData.fullName.trim()) {
       addToast('Please enter your full name.', 'error');
       return;
     }
-    if (!formData.phone.trim() || formData.phone.trim().length < 10) {
-      addToast('Please provide a valid Pakistani mobile/WhatsApp number.', 'error');
+    const validPhone = normalizePakistaniPhone(formData.phone);
+    if (!validPhone) {
+      addToast('Please enter a valid Pakistani mobile/WhatsApp number (e.g. 03001234567 or +923001234567).', 'error');
+      return;
+    }
+    if (!formData.landmark.trim()) {
+      addToast('Please enter a nearby landmark so our courier rider can locate you easily.', 'error');
       return;
     }
     if (!formData.streetAddress.trim()) {
@@ -133,14 +141,15 @@ export default function CheckoutPage() {
       setIsSubmitting(true);
 
       const orderPayload = {
-        customerName: formData.fullName,
-        customerPhone: formData.phone,
+        customerName: formData.fullName.trim(),
+        customerPhone: validPhone,
         customerEmail: formData.email || null,
         shippingAddress: {
           province: formData.province,
-          city: formData.city,
-          area: formData.area,
-          streetAddress: formData.streetAddress
+          city: formData.city.trim(),
+          area: formData.area.trim(),
+          landmark: formData.landmark.trim(),
+          streetAddress: formData.streetAddress.trim()
         },
         paymentMethod: formData.paymentMethod,
         items: cartItems.map((item) => ({
@@ -488,7 +497,7 @@ export default function CheckoutPage() {
                     </datalist>
                   </div>
 
-                  <div className="sm:col-span-2 space-y-1">
+                  <div className="space-y-1">
                     <label className="font-bold text-dkart-charcoal">Area / Town / Sector (Optional)</label>
                     <input
                       type="text"
@@ -498,6 +507,20 @@ export default function CheckoutPage() {
                       onChange={handleChange}
                       className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue text-xs sm:text-sm"
                     />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-bold text-dkart-charcoal">Nearest Landmark *</label>
+                    <input
+                      type="text"
+                      name="landmark"
+                      placeholder="e.g. Near PSO Pump / Al-Fatah Masjid"
+                      value={formData.landmark}
+                      onChange={handleChange}
+                      className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-dkart-blue text-xs sm:text-sm"
+                      required
+                    />
+                    <p className="text-[10px] text-gray-400">Helps Pakistani courier riders locate you fast</p>
                   </div>
 
                   <div className="sm:col-span-2 space-y-1">

@@ -40,8 +40,46 @@ export const POPULAR_CITIES = [
   'Jhelum',
   'Gujrat',
   'Mardan',
-  'Mirpur'
+  'Mirpur',
+  'Sahiwal',
+  'Okara',
+  'Rahim Yar Khan',
+  'Kasur',
+  'Dera Ghazi Khan',
+  'Mandi Bahauddin',
+  'Chiniot',
+  'Larkana',
+  'Nawabshah',
+  'Mirpurkhas',
+  'Swat (Mingora)',
+  'Mansehra',
+  'Kohat',
+  'Dera Ismail Khan',
+  'Muzaffarabad',
+  'Kotli',
+  'Gilgit',
+  'Skardu',
+  'Gwadar',
+  'Wah Cantt',
+  'Taxila',
+  'Attock',
+  'Chakwal',
+  'Vehari',
+  'Khanewal',
+  'Bahawalnagar',
+  'Jhang'
 ];
+
+// Validate Pakistani mobile numbers: 03XXXXXXXXX, 923XXXXXXXXX, or +923XXXXXXXXX
+export function normalizePakistaniPhone(rawPhone) {
+  if (!rawPhone) return '';
+  const cleaned = String(rawPhone).replace(/[\s\-()]/g, '');
+  if (/^03\d{9}$/.test(cleaned)) return cleaned;
+  if (/^(\+?92)3\d{9}$/.test(cleaned)) {
+    return '0' + cleaned.replace(/^\+?92/, '');
+  }
+  return '';
+}
 
 // Marketing & Analytics Event Tracking (Meta Pixel & GA4 readiness)
 export function trackEvent(eventName, params = {}) {

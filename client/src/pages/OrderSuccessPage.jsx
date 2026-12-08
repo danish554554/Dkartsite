@@ -188,7 +188,7 @@ export default function OrderSuccessPage() {
               {order.customerName || order.customer_name} ({order.customerPhone || order.customer_phone})
             </p>
             <p className="text-gray-500">
-              {address.streetAddress || address.street_address}, {address.area ? `${address.area}, ` : ''}{address.city}, {address.province}
+              {address.streetAddress || address.street_address}, {address.landmark ? `Near ${address.landmark}, ` : ''}{address.area ? `${address.area}, ` : ''}{address.city}, {address.province}
             </p>
           </div>
 
