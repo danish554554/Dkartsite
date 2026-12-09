@@ -1,9 +1,10 @@
+import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
 
 const pool = new pg.Pool({
-  connectionString: 'postgresql://postgres.ptkybunorwwbejtbxsda:.%2FTQ%25L%2BRq%3Fs94sv@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres',
+  connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
