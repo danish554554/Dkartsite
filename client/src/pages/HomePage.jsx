@@ -6,6 +6,7 @@ import CategorySection from '../components/home/CategorySection';
 import TrustSection from '../components/home/TrustSection';
 import PromoStrip from '../components/home/PromoStrip';
 import ProductCard from '../components/common/ProductCard';
+import { FadeIn, StaggerGrid, StaggerItem } from '../components/ui/motion';
 import { api } from '../services/api';
 import SEO from '../components/common/SEO';
 
@@ -76,45 +77,53 @@ export default function HomePage() {
       <HeroBanner />
 
       {/* 2. SHOP BY CATEGORY */}
-      <CategorySection categories={categories} />
+      <FadeIn>
+        <CategorySection categories={categories} />
+      </FadeIn>
 
       {/* 3. BESTSELLERS / FEATURED SECTION */}
       <section className="py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <FadeIn className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-dkart-blue mb-1">
-                <Flame size={15} className="text-dkart-orange" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
+                <Flame size={14} className="text-dkart-orange" />
                 <span>Most Loved in Pakistan</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-dkart-charcoal tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">
                 Trending Best Sellers
               </h2>
             </div>
 
             <Link
               to="/shop?sort=popular"
-              className="text-xs sm:text-sm font-bold text-dkart-blue hover:text-dkart-blue-hover flex items-center gap-1"
+              className="text-xs sm:text-sm font-semibold text-zinc-900 hover:text-dkart-blue flex items-center gap-1 transition"
             >
               <span>View All Best Sellers</span>
               <ArrowRight size={16} />
             </Link>
-          </div>
+          </FadeIn>
 
-          {/* Instant Product Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+          {/* Animated Staggered Product Grid */}
+          <StaggerGrid className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <StaggerItem key={product.id}>
+                <ProductCard product={product} />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 
       {/* 4. PROMO STRIP WITH COUNTDOWN */}
-      <PromoStrip />
+      <FadeIn>
+        <PromoStrip />
+      </FadeIn>
 
       {/* 6. TRUST BUILDING SECTION */}
-      <TrustSection />
+      <FadeIn>
+        <TrustSection />
+      </FadeIn>
 
       {/* 7. REAL PAKISTANI CUSTOMER PHOTO REVIEWS */}
       {featuredReviews.length > 0 && (

@@ -1,5 +1,6 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -120,7 +121,8 @@ function AppLayout() {
 
 export default function App() {
   return (
-    <ToastProvider>
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
@@ -131,5 +133,6 @@ export default function App() {
         </CartProvider>
       </AuthProvider>
     </ToastProvider>
+    </MotionConfig>
   );
 }

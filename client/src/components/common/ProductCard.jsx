@@ -5,6 +5,8 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { formatPrice } from '../../utils/helpers';
 import { INITIAL_PRODUCTS } from '../../data/initialCatalog';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -40,20 +42,20 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="group relative bg-white border border-gray-200/80 rounded-2xl overflow-hidden hover:shadow-card-hover transition-all duration-300 flex flex-col justify-between">
+    <div className="group relative bg-white border border-zinc-200/90 rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.12)] hover:border-zinc-300 transition-all duration-300 flex flex-col justify-between">
       {/* Top Image Container */}
-      <div className="relative aspect-square w-full bg-[#F6F7F9] overflow-hidden">
+      <div className="relative aspect-square w-full bg-zinc-50 overflow-hidden">
         {/* Badges */}
         <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1">
           {discountPercent > 0 && (
-            <span className="bg-dkart-orange text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm tracking-tight">
+            <Badge variant="discount" className="text-[10px] font-bold">
               -{discountPercent}% OFF
-            </span>
+            </Badge>
           )}
           {product.badge && (
-            <span className="bg-dkart-dark/90 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full backdrop-blur-xs">
+            <Badge variant="default" className="text-[9px] uppercase tracking-wider bg-zinc-950/90 backdrop-blur-sm">
               {product.badge}
-            </span>
+            </Badge>
           )}
         </div>
 
