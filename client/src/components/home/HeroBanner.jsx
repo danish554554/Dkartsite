@@ -150,6 +150,10 @@ export default function HeroBanner() {
                 <img
                   src={slide.imageUrl}
                   alt={slide.altText}
+                  fetchPriority={currentSlide === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  width="380"
+                  height="380"
                   className="w-full h-full object-cover rounded-2xl"
                 />
               </motion.div>
